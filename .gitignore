@@ -1,0 +1,36 @@
+# Node / TS
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Prisma
+# (Keep migrations in git — do NOT ignore prisma/migrations)
+.prisma/
+prisma/*.db
+prisma/*.db-journal
+prisma/*.sqlite
+prisma/*.sqlite-journal
+
+# Backups / dumps
+backups/
+*.sql
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# Coverage / caches
+coverage/
+.tmp/
+.cache/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

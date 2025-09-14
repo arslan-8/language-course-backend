@@ -1,0 +1,101 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Use your actual DB; you’re on Postgres per your logs
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FieldType {
+  text
+  date
+  tel
+  checkbox
+  select
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+
+model Country {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  code     String?
+  students Student[]
+}
+
+model Course {
+  id       Int             @id @default(autoincrement())
+  name     String          @unique
+  students StudentCourse[]
+}
+
+model Student {
+  id                   Int       @id @default(autoincrement())
+  Nachname             String
+  Vorname              String
+  Geburtsdatum         DateTime
+  Kontakt              String?   // select (e.g., Dominik, Ursula)
+  Adresse              String?
+  LandLegacy           String?   @map("Land") // (if you never had this, safe to remove)
+  Etikett              String?
+  Email                String?   // NEW: E-Mail
+  Telefon              String?
+  WhatsApp             String?
+  FotoFehlt            Boolean   @default(false)
+  ErlaubnisDatum       DateTime?
+  Bilderlaubnis        Boolean   @default(false)
+  DatenschutzErlaubnis Boolean   @default(false)
+  Aktualisiert_Datum   DateTime  @updatedAt
+
+  landId  Int?
+  land    Country? @relation(fields: [landId], references: [id])
+
+  courses StudentCourse[]
+
+  @@unique([Nachname, Vorname, Geburtsdatum])
+}
+
+model StudentCourse {
+  studentId  Int
+  courseId   Int
+  firstTime  Boolean  @default(false)
+  assignedAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id])
+  course  Course  @relation(fields: [courseId], references: [id])
+
+  @@id([studentId, courseId])
+}
+
+model FormField {
+  id          Int       @id @default(autoincrement())
+  key         String    @unique
+  label       String
+  type        FieldType
+  required    Boolean   @default(false)
+  order       Int       @default(100)
+  optionGroup String?
+  active      Boolean   @default(true)
+}
+
+model OptionItem {
+  id        Int      @id @default(autoincrement())
+  group     String
+  value     String
+  active    Boolean  @default(true)
+  pending   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([group, value])
+}
